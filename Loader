@@ -1,0 +1,556 @@
+-- Redrosehub | Game Launcher UI (Red / Black / White - Mobile Friendly)
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local LP = Players.LocalPlayer
+local okHui, HUI = pcall(function() return gethui and gethui() end)
+if not (okHui and HUI) then HUI = game:GetService("CoreGui") end
+
+local old = HUI:FindFirstChild("RedroseLauncher")
+if old then old:Destroy() end
+
+-- Palet 3 Warna: Merah, Hitam, Putih
+local RED = Color3.fromRGB(215, 38, 56)
+local RED_DARK = Color3.fromRGB(130, 18, 30)
+local BLACK = Color3.fromRGB(12, 12, 14)
+local CARD_BG = Color3.fromRGB(20, 20, 24)
+local TOP_BG = Color3.fromRGB(26, 26, 31)
+local WHITE = Color3.fromRGB(248, 248, 250)
+local MUTED = Color3.fromRGB(175, 175, 185)
+
+-- Opsional: isi link raw gambar ilustrasi merah-hitam-putih kamu di sini
+local ART_IMAGE_URL = ""
+
+-- Daftar Game (Cukup Name + Url, atau Run langsung; GameId & PlaceId opsional)
+local GAMES = {
+	{
+		Name = "ELDFORGE",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/ELDFORGE",
+	},
+	{
+		Name = "Rogue Zombie ALPHA",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/RogueZombies",
+	},
+	{
+		Name = "Find The Anomaly",
+		Version = "v1.2.0",
+		Tag = "FREE",
+		GameId = 10774254581,
+		PlaceId = 104950695908342,
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Find%20The%20Anomaly",
+	},
+	{
+		Name = "WestBound",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Westbound",
+		FallbackUrls = {
+			"https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/WestBound",
+			"https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Westbound.lua",
+			"https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/WestBound.lua",
+		},
+	},
+}
+
+local function inst(cls, props, parent)
+	local obj = Instance.new(cls)
+	for k, v in pairs(props or {}) do obj[k] = v end
+	if parent then obj.Parent = parent end
+	return obj
+end
+
+local function resolveArtAsset()
+	if type(ART_IMAGE_URL) ~= "string" or ART_IMAGE_URL == "" then
+		return nil
+	end
+	if writefile and getcustomasset then
+		local ok, data = pcall(function() return game:HttpGet(ART_IMAGE_URL) end)
+		if ok and type(data) == "string" and #data > 100 then
+			local path = "Redrosehub_Art.jpg"
+			local wrote = pcall(writefile, path, data)
+			if wrote then
+				local okAsset, assetId = pcall(getcustomasset, path)
+				if okAsset and assetId then return assetId end
+			end
+		end
+	end
+	return nil
+end
+
+local customArt = resolveArtAsset()
+
+local function getViewportSize()
+	local cam = workspace.CurrentCamera
+	if cam and cam.ViewportSize.X > 0 and cam.ViewportSize.Y > 0 then
+		return cam.ViewportSize
+	end
+	return Vector2.new(1280, 720)
+end
+
+local function computeWindowSize()
+	local vp = getViewportSize()
+	local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled or vp.X < 820
+	if isMobile then
+		local w = math.clamp(math.floor(vp.X * 0.78), 320, 500)
+		local h = math.clamp(math.floor(vp.Y * 0.74), 220, 305)
+		return UDim2.fromOffset(w, h), true
+	else
+		local w = math.clamp(math.floor(vp.X * 0.56), 480, 660)
+		local h = math.clamp(math.floor(vp.Y * 0.65), 320, 420)
+		return UDim2.fromOffset(w, h), false
+	end
+end
+
+local sg = inst("ScreenGui", {
+	Name = "RedroseLauncher",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 200,
+}, HUI)
+
+-- Toast status kecil untuk menampilkan info/error saat load script
+local toast = inst("TextLabel", {
+	Name = "StatusToast",
+	Text = "",
+	Size = UDim2.fromOffset(290, 32),
+	Position = UDim2.new(0.5, -145, 0, 14),
+	BackgroundColor3 = BLACK,
+	TextColor3 = WHITE,
+	Font = Enum.Font.GothamBold,
+	TextSize = 11,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 250,
+}, sg)
+inst("UICorner", {CornerRadius = UDim.new(0, 8)}, toast)
+inst("UIStroke", {Color = RED, Thickness = 1.4}, toast)
+
+local toastToken = 0
+local function showToast(msg, duration)
+	toastToken += 1
+	local cur = toastToken
+	toast.Text = tostring(msg)
+	toast.Visible = true
+	task.delay(duration or 3.5, function()
+		if toastToken == cur and toast and toast.Parent then
+			toast.Visible = false
+		end
+	end)
+end
+
+local initSize, isCompact = computeWindowSize()
+
+-- Tombol mini untuk buka/tutup launcher (berguna di HP)
+local toggleBtn = inst("TextButton", {
+	Name = "ToggleLauncherBtn",
+	Text = "🌹",
+	Size = UDim2.fromOffset(38, 38),
+	Position = UDim2.new(0, 12, 0.5, -19),
+	BackgroundColor3 = BLACK,
+	TextColor3 = WHITE,
+	Font = Enum.Font.GothamBold,
+	TextSize = 17,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 210,
+}, sg)
+inst("UICorner", {CornerRadius = UDim.new(1, 0)}, toggleBtn)
+inst("UIStroke", {Color = RED, Thickness = 1.5}, toggleBtn)
+
+-- Main Window
+local main = inst("Frame", {
+	Size = initSize,
+	Position = UDim2.fromScale(0.5, 0.5),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	BackgroundColor3 = BLACK,
+	BorderSizePixel = 0,
+}, sg)
+inst("UICorner", {CornerRadius = UDim.new(0, 12)}, main)
+inst("UIStroke", {Color = RED, Thickness = 1.5}, main)
+
+-- Drag toggle button
+do
+	local dragging, dragStart, startPos, moved
+	toggleBtn.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging, moved, dragStart, startPos = true, false, input.Position, toggleBtn.Position
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - dragStart
+			if delta.Magnitude > 5 then moved = true end
+			toggleBtn.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+	toggleBtn.MouseButton1Click:Connect(function()
+		if moved then return end
+		main.Visible = not main.Visible
+	end)
+end
+
+-- Background Art Watermark (opsional jika customArt tersedia)
+if customArt then
+	local bgArt = inst("ImageLabel", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Image = customArt,
+		ImageTransparency = 0.84,
+		ScaleType = Enum.ScaleType.Crop,
+		ZIndex = 0,
+	}, main)
+	inst("UICorner", {CornerRadius = UDim.new(0, 12)}, bgArt)
+end
+
+-- Drag window
+do
+	local dragging, dragStart, startPos
+	main.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging, dragStart, startPos = true, input.Position, main.Position
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - dragStart
+			main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+end
+
+-- Top Bar
+local topH = isCompact and 34 or 40
+local topBar = inst("Frame", {
+	Size = UDim2.new(1, -20, 0, topH),
+	Position = UDim2.fromOffset(10, 10),
+	BackgroundColor3 = TOP_BG,
+	BorderSizePixel = 0,
+	ZIndex = 2,
+}, main)
+inst("UICorner", {CornerRadius = UDim.new(0, 8)}, topBar)
+inst("UIStroke", {Color = RED, Thickness = 1, Transparency = 0.4}, topBar)
+
+inst("TextLabel", {
+	Text = "🌹 REDROSEHUB",
+	Size = UDim2.new(0.48, 0, 1, 0),
+	Position = UDim2.fromOffset(10, 0),
+	BackgroundTransparency = 1,
+	TextColor3 = WHITE,
+	Font = Enum.Font.GothamBold,
+	TextSize = isCompact and 12 or 14,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 3,
+}, topBar)
+
+local dateLbl = inst("TextLabel", {
+	Text = os.date("%d.%m.%Y"),
+	Size = UDim2.new(0, 88, 1, 0),
+	Position = UDim2.new(1, -152, 0, 0),
+	BackgroundTransparency = 1,
+	TextColor3 = MUTED,
+	Font = Enum.Font.Gotham,
+	TextSize = isCompact and 10 or 12,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	ZIndex = 3,
+}, topBar)
+
+local exitBtn = inst("TextButton", {
+	Text = "Hide",
+	Size = UDim2.fromOffset(54, topH - 10),
+	Position = UDim2.new(1, -60, 0.5, -(topH - 10) / 2),
+	BackgroundColor3 = RED,
+	TextColor3 = WHITE,
+	Font = Enum.Font.GothamBold,
+	TextSize = isCompact and 11 or 12,
+	BorderSizePixel = 0,
+	ZIndex = 3,
+}, topBar)
+inst("UICorner", {CornerRadius = UDim.new(0, 6)}, exitBtn)
+exitBtn.MouseButton1Click:Connect(function()
+	main.Visible = false
+	toggleBtn.Visible = true
+end)
+
+-- Search Box
+local searchY = 10 + topH + 6
+local searchH = isCompact and 30 or 34
+local searchBox = inst("TextBox", {
+	PlaceholderText = "Search games...",
+	Text = "",
+	Size = UDim2.new(1, -20, 0, searchH),
+	Position = UDim2.fromOffset(10, searchY),
+	BackgroundColor3 = TOP_BG,
+	TextColor3 = WHITE,
+	PlaceholderColor3 = MUTED,
+	Font = Enum.Font.Gotham,
+	TextSize = isCompact and 12 or 13,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ClearTextOnFocus = false,
+	BorderSizePixel = 0,
+	ZIndex = 2,
+}, main)
+inst("UICorner", {CornerRadius = UDim.new(0, 8)}, searchBox)
+inst("UIStroke", {Color = WHITE, Thickness = 1, Transparency = 0.85}, searchBox)
+inst("UIPadding", {PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10)}, searchBox)
+
+-- Subheader
+local subY = searchY + searchH + 5
+inst("TextLabel", {
+	Text = "GAME SCRIPTS",
+	Size = UDim2.new(0.5, 0, 0, 16),
+	Position = UDim2.fromOffset(12, subY),
+	BackgroundTransparency = 1,
+	TextColor3 = WHITE,
+	Font = Enum.Font.GothamBold,
+	TextSize = isCompact and 10 or 11,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 2,
+}, main)
+
+local countLbl = inst("TextLabel", {
+	Text = "🎮 " .. tostring(#GAMES),
+	Size = UDim2.new(0.5, -12, 0, 16),
+	Position = UDim2.new(0.5, 0, 0, subY),
+	BackgroundTransparency = 1,
+	TextColor3 = WHITE,
+	Font = Enum.Font.GothamBold,
+	TextSize = isCompact and 10 or 12,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	ZIndex = 2,
+}, main)
+
+-- Scrolling Grid
+local scrollY = subY + 20
+local scroll = inst("ScrollingFrame", {
+	Size = UDim2.new(1, -20, 1, -(scrollY + 10)),
+	Position = UDim2.fromOffset(10, scrollY),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = isCompact and 3 or 4,
+	ScrollBarImageColor3 = RED,
+	CanvasSize = UDim2.new(0, 0, 0, 0),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ZIndex = 2,
+}, main)
+
+local grid = inst("UIGridLayout", {
+	CellSize = isCompact and UDim2.fromOffset(152, 114) or UDim2.fromOffset(192, 138),
+	CellPadding = UDim2.fromOffset(8, 8),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, scroll)
+
+local function refreshGridLayout()
+	local newSize, compact = computeWindowSize()
+	main.Size = newSize
+	isCompact = compact
+	local availW = math.max(240, newSize.X.Offset - 24)
+	local cols = compact and 2 or math.max(2, math.floor((availW + 8) / 200))
+	local cellW = math.floor((availW - (cols - 1) * 8) / cols)
+	local cellH = compact and math.clamp(math.floor(cellW * 0.72), 98, 116) or math.clamp(math.floor(cellW * 0.72), 124, 142)
+	grid.CellSize = UDim2.fromOffset(cellW, cellH)
+	dateLbl.Visible = not compact
+end
+
+refreshGridLayout()
+do
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam:GetPropertyChangedSignal("ViewportSize"):Connect(refreshGridLayout)
+	end
+end
+
+local function fetchValidScript(info)
+	local candidates = {}
+	if type(info.Url) == "string" and info.Url ~= "" then
+		table.insert(candidates, info.Url)
+	end
+	if type(info.FallbackUrls) == "table" then
+		for _, u in ipairs(info.FallbackUrls) do
+			if type(u) == "string" and u ~= "" then
+				table.insert(candidates, u)
+			end
+		end
+	end
+
+	local lastErr = "URL kosong"
+	for _, u in ipairs(candidates) do
+		local ok, body = pcall(function() return game:HttpGet(u) end)
+		if ok and type(body) == "string" and #body > 0 then
+			local trimmed = body:match("^%s*(.-)%s*$")
+			if trimmed:sub(1, 1) ~= "<" and not trimmed:lower():find("^404:") then
+				local fn, cErr = loadstring(body)
+				if fn then
+					return fn, u
+				else
+					lastErr = "Compile error: " .. tostring(cErr)
+				end
+			else
+				lastErr = "Respon bukan Lua valid (404/HTML)"
+			end
+		else
+			lastErr = "HttpGet gagal: " .. tostring(body)
+		end
+	end
+	return nil, lastErr
+end
+
+local function launchScript(info)
+	main.Visible = false
+	toggleBtn.Visible = true
+	task.spawn(function()
+		if type(info.Run) == "function" then
+			showToast("Running " .. tostring(info.Name) .. "...", 2.5)
+			local ok, err = pcall(info.Run)
+			if not ok then
+				warn("[Redrosehub] Error runtime: " .. tostring(err))
+				showToast("Error: " .. tostring(info.Name), 4)
+			end
+			return
+		end
+
+		showToast("Loading " .. tostring(info.Name) .. "...", 3)
+		local fn, detail = fetchValidScript(info)
+		if not fn then
+			warn("[Redrosehub] Gagal memuat " .. tostring(info.Name) .. " -> " .. tostring(detail))
+			showToast("Gagal load " .. tostring(info.Name) .. " (cek F9)", 4.5)
+			return
+		end
+
+		local ran, rErr = pcall(fn)
+		if not ran then
+			warn("[Redrosehub] Error runtime (" .. tostring(info.Name) .. "): " .. tostring(rErr))
+			showToast("Runtime error di " .. tostring(info.Name), 4.5)
+		end
+	end)
+end
+
+local cards = {}
+
+for idx, info in ipairs(GAMES) do
+	local hasGameId = type(info.GameId) == "number" and info.GameId > 0 and info.GameId == game.GameId
+	local hasPlaceId = type(info.PlaceId) == "number" and info.PlaceId > 0 and info.PlaceId == game.PlaceId
+	local isCurrent = hasGameId or hasPlaceId
+
+	local card = inst("Frame", {
+		LayoutOrder = isCurrent and 0 or idx,
+		BackgroundColor3 = CARD_BG,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, scroll)
+	inst("UICorner", {CornerRadius = UDim.new(0, 10)}, card)
+	inst("UIStroke", {
+		Color = isCurrent and WHITE or RED,
+		Thickness = isCurrent and 1.6 or 1,
+	}, card)
+
+	local thumbImage = customArt
+		or ((type(info.PlaceId) == "number" and info.PlaceId > 0)
+			and ("rbxthumb://type=GameThumbnail&id=" .. tostring(info.PlaceId) .. "&w=768&h=432")
+			or "")
+
+	local thumb = inst("ImageLabel", {
+		Size = UDim2.new(1, -10, 0.56, -4),
+		Position = UDim2.fromOffset(5, 5),
+		BackgroundColor3 = RED_DARK,
+		Image = thumbImage,
+		ScaleType = Enum.ScaleType.Crop,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+	}, card)
+	inst("UICorner", {CornerRadius = UDim.new(0, 7)}, thumb)
+
+	if thumbImage == "" then
+		inst("TextLabel", {
+			Text = "🌹 REDROSE",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			TextColor3 = WHITE,
+			Font = Enum.Font.GothamBold,
+			TextSize = 11,
+			ZIndex = 5,
+		}, thumb)
+	end
+
+	local badgeText = isCurrent and "ACTIVE" or (info.Tag or "FREE")
+	local badge = inst("TextLabel", {
+		Text = badgeText,
+		Size = UDim2.fromOffset(56, 15),
+		Position = UDim2.new(1, -61, 0, 5),
+		BackgroundColor3 = isCurrent and WHITE or RED,
+		TextColor3 = isCurrent and BLACK or WHITE,
+		Font = Enum.Font.GothamBold,
+		TextSize = 9,
+		BorderSizePixel = 0,
+		ZIndex = 6,
+	}, thumb)
+	inst("UICorner", {CornerRadius = UDim.new(1, 0)}, badge)
+
+	inst("TextLabel", {
+		Text = info.Name,
+		Size = UDim2.new(1, -44, 0, 16),
+		Position = UDim2.new(0, 8, 0.58, 4),
+		BackgroundTransparency = 1,
+		TextColor3 = WHITE,
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 4,
+	}, card)
+
+	inst("TextLabel", {
+		Text = info.Version or "v1.0.0",
+		Size = UDim2.new(1, -44, 0, 14),
+		Position = UDim2.new(0, 8, 0.58, 20),
+		BackgroundTransparency = 1,
+		TextColor3 = MUTED,
+		Font = Enum.Font.Gotham,
+		TextSize = 10,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 4,
+	}, card)
+
+	local playBtn = inst("TextButton", {
+		Text = "▶",
+		Size = UDim2.fromOffset(28, 28),
+		Position = UDim2.new(1, -34, 1, -34),
+		BackgroundColor3 = RED,
+		TextColor3 = WHITE,
+		Font = Enum.Font.GothamBold,
+		TextSize = 12,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	}, card)
+	inst("UICorner", {CornerRadius = UDim.new(0, 7)}, playBtn)
+	inst("UIStroke", {Color = WHITE, Thickness = 1, Transparency = 0.65}, playBtn)
+	playBtn.MouseButton1Click:Connect(function()
+		launchScript(info)
+	end)
+
+	cards[#cards + 1] = {Frame = card, Name = info.Name:lower()}
+end
+
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+	local q = searchBox.Text:lower()
+	local visibleCount = 0
+	for _, item in ipairs(cards) do
+		local show = (q == "" or item.Name:find(q, 1, true) ~= nil)
+		item.Frame.Visible = show
+		if show then visibleCount += 1 end
+	end
+	countLbl.Text = "🎮 " .. tostring(visibleCount)
+end)
