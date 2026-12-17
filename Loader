@@ -114,6 +114,54 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/UniversalAimbot",
 	},
+	{
+		Name = "Bible Evolution",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Bible%20Evolution",
+	},
+	{
+		Name = "Tactical Swat Simulator",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Tactical%20SWAT%20simulator",
+	},
+	{
+		Name = "Zombie Castle Defense",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Zombie%20Castle%20Defense",
+	},
+	{
+		Name = "Survive Zombie Arena",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/edyC0sta/Roblox-Scripts/refs/heads/main/Survive%20Zombie%20Arena%20-%20Kill%20all.lua",
+	},
+	{
+		Name = "Barber Empire",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://xain01.surge.sh/script11.lua",
+	},
+	{
+		Name = "Airdrop Arena",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Airdrop%20Arena",
+	},
+	{
+		Name = "Anime Ability Arena",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/ANIME%20ABILITY%20ARENA",
+	},
+	{
+		Name = "WarTycoon",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://pastebin.com/raw/LUvNaihV",
+	},
 }
 
 local function inst(cls, props, parent)
