@@ -54,6 +54,66 @@ local GAMES = {
 			"https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/WestBound.lua",
 		},
 	},
+	{
+		Name = "Dead Spells",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/DeadSpells",
+	},
+	{
+		Name = "Fearless Contract",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/FearlessContract",
+	},
+	{
+		Name = "Criminal Simulator",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Criminal%20Simulator",
+	},
+	{
+		Name = "HalfPunch",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/HalfPunch",
+	},
+	{
+		Name = "Monster Hunter",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Monster%20Hunter",
+	},
+	{
+		Name = "Operation Zombie Outbreak",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/OperationZombieOutbreak",
+	},
+	{
+		Name = "Outbreak",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Outbreak",
+	},
+	{
+		Name = "RoadToArea51",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/RoadToArea51",
+	},
+	{
+		Name = "TTK",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/TTKRAGEBOT",
+	},
+	{
+		Name = "Universal Aimbot",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/UniversalAimbot",
+	},
 }
 
 local function inst(cls, props, parent)
