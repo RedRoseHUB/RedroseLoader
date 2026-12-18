@@ -162,6 +162,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://pastebin.com/raw/LUvNaihV",
 	},
+	{
+		Name = "Fight In A School",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Fight%20In%20A%20School",
+	},
 }
 
 local function inst(cls, props, parent)
