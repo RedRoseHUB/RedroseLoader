@@ -174,6 +174,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/GunForge",
 	},
+	{
+		Name = "An Unfortunate Adventure",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/An%20Unfortunate%20Adventure",
+	},
 }
 
 local function inst(cls, props, parent)
