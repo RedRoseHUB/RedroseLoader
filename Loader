@@ -186,6 +186,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Build%20A%20Forest%20House",
 	},
+	{
+		Name = "Frostbound Wildlands",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Frostbound%20Wildlands",
+	},
 }
 
 local function inst(cls, props, parent)
