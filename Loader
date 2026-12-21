@@ -180,6 +180,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/An%20Unfortunate%20Adventure",
 	},
+	{
+		Name = "Build A Forest House",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Build%20A%20Forest%20House",
+	},
 }
 
 local function inst(cls, props, parent)
