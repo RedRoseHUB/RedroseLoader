@@ -198,6 +198,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Blade%20Odyssey",
 	},
+	{
+		Name = "Vulture",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Vultures",
+	},
 }
 
 local function inst(cls, props, parent)
