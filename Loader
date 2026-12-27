@@ -204,6 +204,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Vultures",
 	},
+	{
+		Name = "HELMETCAM",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/HELMETCAM",
+	},
 }
 
 local function inst(cls, props, parent)
