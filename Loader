@@ -131,6 +131,10 @@ local GAMES = {
 		Version = "v1.0.0",
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Zombie%20Castle%20Defense",
+		FallbackUrls = {
+			"https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Zombie%20Castle%20Defense.lua",
+			"https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/ZombieCastleDefense",
+		},
 	},
 	{
 		Name = "Survive Zombie Arena",
@@ -576,17 +580,26 @@ local function fetchValidScript(info)
 	return nil, lastErr
 end
 
+local isLaunching = false
+
 local function launchScript(info)
+	if isLaunching then return end
+	isLaunching = true
 	main.Visible = false
 	toggleBtn.Visible = true
 	task.spawn(function()
+		local function releaseLock()
+			isLaunching = false
+		end
+
 		if type(info.Run) == "function" then
 			showToast("Running " .. tostring(info.Name) .. "...", 2.5)
-			local ok, err = pcall(info.Run)
+			local ok, err = xpcall(info.Run, debug.traceback)
 			if not ok then
-				warn("[Redrosehub] Error runtime: " .. tostring(err))
+				warn("[Redrosehub] Error runtime:\n" .. tostring(err))
 				showToast("Error: " .. tostring(info.Name), 4)
 			end
+			releaseLock()
 			return
 		end
 
@@ -595,14 +608,20 @@ local function launchScript(info)
 		if not fn then
 			warn("[Redrosehub] Gagal memuat " .. tostring(info.Name) .. " -> " .. tostring(detail))
 			showToast("Gagal load " .. tostring(info.Name) .. " (cek F9)", 4.5)
+			releaseLock()
 			return
 		end
 
-		local ran, rErr = pcall(fn)
+		if not game:IsLoaded() then
+			pcall(function() game.Loaded:Wait() end)
+		end
+
+		local ran, rErr = xpcall(fn, debug.traceback)
 		if not ran then
-			warn("[Redrosehub] Error runtime (" .. tostring(info.Name) .. "): " .. tostring(rErr))
+			warn("[Redrosehub] Error runtime (" .. tostring(info.Name) .. "):\n" .. tostring(rErr))
 			showToast("Runtime error di " .. tostring(info.Name), 4.5)
 		end
+		releaseLock()
 	end)
 end
 
