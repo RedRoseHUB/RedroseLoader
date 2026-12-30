@@ -226,6 +226,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Siren%20%3A%20Invasion",
 	},
+	{
+		Name = "Enclosed",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Enclosed",
+	},
 }
 
 local function inst(cls, props, parent)
