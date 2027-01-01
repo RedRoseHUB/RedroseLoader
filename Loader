@@ -232,6 +232,12 @@ local GAMES = {
 		Tag = "FREE",
 		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Enclosed",
 	},
+	{
+		Name = "Cave Diving Together",
+		Version = "v1.0.0",
+		Tag = "FREE",
+		Url = "https://raw.githubusercontent.com/RedRoseHUB/RedroseFk/refs/heads/main/Cave%20Diving%20Together",
+	},
 }
 
 local function inst(cls, props, parent)
